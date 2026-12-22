@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## The Hollow
+
+- DESIGN.md (owner-supplied) is the source of truth for schema, server rules and every economy number; never change a number without it changing there first.
+- The phone app in `expo/` is the product; the TanStack Start app is its backend. Phone data goes only through operations under `src/routes/api/public/`, called from the generated `expo/lib/api.gen.ts`.
+- All writes go through the atomic database functions (service role only), called from an operation after the caller is verified; tables are read-only to signed-in players.
+- `src/lib/solitaire.ts` and `src/lib/effects.ts` are hand-written by the owner: never create or edit them, and never write game rules anywhere else.

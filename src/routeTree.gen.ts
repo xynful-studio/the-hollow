@@ -10,33 +10,154 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiPublicAffinityRouteImport } from './routes/api/public/affinity'
+import { Route as ApiPublicCollectionRouteImport } from './routes/api/public/collection'
+import { Route as ApiPublicDailyClaimRouteImport } from './routes/api/public/daily-claim'
+import { Route as ApiPublicDescentsRouteImport } from './routes/api/public/descents'
+import { Route as ApiPublicGamesRouteImport } from './routes/api/public/games'
+import { Route as ApiPublicProfileRouteImport } from './routes/api/public/profile'
+import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
+import { Route as ApiPublicGamesGameIdFinishRouteImport } from './routes/api/public/games.$gameId.finish'
+import { Route as ApiPublicGamesGameIdItemsRouteImport } from './routes/api/public/games.$gameId.items'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAffinityRoute = ApiPublicAffinityRouteImport.update({
+  id: '/api/public/affinity',
+  path: '/api/public/affinity',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicCollectionRoute = ApiPublicCollectionRouteImport.update({
+  id: '/api/public/collection',
+  path: '/api/public/collection',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicDailyClaimRoute = ApiPublicDailyClaimRouteImport.update({
+  id: '/api/public/daily-claim',
+  path: '/api/public/daily-claim',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicDescentsRoute = ApiPublicDescentsRouteImport.update({
+  id: '/api/public/descents',
+  path: '/api/public/descents',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicGamesRoute = ApiPublicGamesRouteImport.update({
+  id: '/api/public/games',
+  path: '/api/public/games',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicProfileRoute = ApiPublicProfileRouteImport.update({
+  id: '/api/public/profile',
+  path: '/api/public/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
+  id: '/api/public/version',
+  path: '/api/public/version',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicGamesGameIdFinishRoute =
+  ApiPublicGamesGameIdFinishRouteImport.update({
+    id: '/$gameId/finish',
+    path: '/$gameId/finish',
+    getParentRoute: () => ApiPublicGamesRoute,
+  } as any)
+const ApiPublicGamesGameIdItemsRoute =
+  ApiPublicGamesGameIdItemsRouteImport.update({
+    id: '/$gameId/items',
+    path: '/$gameId/items',
+    getParentRoute: () => ApiPublicGamesRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/api/public/affinity': typeof ApiPublicAffinityRoute
+  '/api/public/collection': typeof ApiPublicCollectionRoute
+  '/api/public/daily-claim': typeof ApiPublicDailyClaimRoute
+  '/api/public/descents': typeof ApiPublicDescentsRoute
+  '/api/public/games': typeof ApiPublicGamesRouteWithChildren
+  '/api/public/profile': typeof ApiPublicProfileRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/games/$gameId/finish': typeof ApiPublicGamesGameIdFinishRoute
+  '/api/public/games/$gameId/items': typeof ApiPublicGamesGameIdItemsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/api/public/affinity': typeof ApiPublicAffinityRoute
+  '/api/public/collection': typeof ApiPublicCollectionRoute
+  '/api/public/daily-claim': typeof ApiPublicDailyClaimRoute
+  '/api/public/descents': typeof ApiPublicDescentsRoute
+  '/api/public/games': typeof ApiPublicGamesRouteWithChildren
+  '/api/public/profile': typeof ApiPublicProfileRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/games/$gameId/finish': typeof ApiPublicGamesGameIdFinishRoute
+  '/api/public/games/$gameId/items': typeof ApiPublicGamesGameIdItemsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/api/public/affinity': typeof ApiPublicAffinityRoute
+  '/api/public/collection': typeof ApiPublicCollectionRoute
+  '/api/public/daily-claim': typeof ApiPublicDailyClaimRoute
+  '/api/public/descents': typeof ApiPublicDescentsRoute
+  '/api/public/games': typeof ApiPublicGamesRouteWithChildren
+  '/api/public/profile': typeof ApiPublicProfileRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/games/$gameId/finish': typeof ApiPublicGamesGameIdFinishRoute
+  '/api/public/games/$gameId/items': typeof ApiPublicGamesGameIdItemsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/api/public/affinity'
+    | '/api/public/collection'
+    | '/api/public/daily-claim'
+    | '/api/public/descents'
+    | '/api/public/games'
+    | '/api/public/profile'
+    | '/api/public/version'
+    | '/api/public/games/$gameId/finish'
+    | '/api/public/games/$gameId/items'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/api/public/affinity'
+    | '/api/public/collection'
+    | '/api/public/daily-claim'
+    | '/api/public/descents'
+    | '/api/public/games'
+    | '/api/public/profile'
+    | '/api/public/version'
+    | '/api/public/games/$gameId/finish'
+    | '/api/public/games/$gameId/items'
+  id:
+    | '__root__'
+    | '/'
+    | '/api/public/affinity'
+    | '/api/public/collection'
+    | '/api/public/daily-claim'
+    | '/api/public/descents'
+    | '/api/public/games'
+    | '/api/public/profile'
+    | '/api/public/version'
+    | '/api/public/games/$gameId/finish'
+    | '/api/public/games/$gameId/items'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ApiPublicAffinityRoute: typeof ApiPublicAffinityRoute
+  ApiPublicCollectionRoute: typeof ApiPublicCollectionRoute
+  ApiPublicDailyClaimRoute: typeof ApiPublicDailyClaimRoute
+  ApiPublicDescentsRoute: typeof ApiPublicDescentsRoute
+  ApiPublicGamesRoute: typeof ApiPublicGamesRouteWithChildren
+  ApiPublicProfileRoute: typeof ApiPublicProfileRoute
+  ApiPublicVersionRoute: typeof ApiPublicVersionRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +169,95 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/affinity': {
+      id: '/api/public/affinity'
+      path: '/api/public/affinity'
+      fullPath: '/api/public/affinity'
+      preLoaderRoute: typeof ApiPublicAffinityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/collection': {
+      id: '/api/public/collection'
+      path: '/api/public/collection'
+      fullPath: '/api/public/collection'
+      preLoaderRoute: typeof ApiPublicCollectionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/daily-claim': {
+      id: '/api/public/daily-claim'
+      path: '/api/public/daily-claim'
+      fullPath: '/api/public/daily-claim'
+      preLoaderRoute: typeof ApiPublicDailyClaimRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/descents': {
+      id: '/api/public/descents'
+      path: '/api/public/descents'
+      fullPath: '/api/public/descents'
+      preLoaderRoute: typeof ApiPublicDescentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/games': {
+      id: '/api/public/games'
+      path: '/api/public/games'
+      fullPath: '/api/public/games'
+      preLoaderRoute: typeof ApiPublicGamesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/profile': {
+      id: '/api/public/profile'
+      path: '/api/public/profile'
+      fullPath: '/api/public/profile'
+      preLoaderRoute: typeof ApiPublicProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/version': {
+      id: '/api/public/version'
+      path: '/api/public/version'
+      fullPath: '/api/public/version'
+      preLoaderRoute: typeof ApiPublicVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/games/$gameId/finish': {
+      id: '/api/public/games/$gameId/finish'
+      path: '/$gameId/finish'
+      fullPath: '/api/public/games/$gameId/finish'
+      preLoaderRoute: typeof ApiPublicGamesGameIdFinishRouteImport
+      parentRoute: typeof ApiPublicGamesRoute
+    }
+    '/api/public/games/$gameId/items': {
+      id: '/api/public/games/$gameId/items'
+      path: '/$gameId/items'
+      fullPath: '/api/public/games/$gameId/items'
+      preLoaderRoute: typeof ApiPublicGamesGameIdItemsRouteImport
+      parentRoute: typeof ApiPublicGamesRoute
+    }
   }
 }
 
+interface ApiPublicGamesRouteChildren {
+  ApiPublicGamesGameIdFinishRoute: typeof ApiPublicGamesGameIdFinishRoute
+  ApiPublicGamesGameIdItemsRoute: typeof ApiPublicGamesGameIdItemsRoute
+}
+
+const ApiPublicGamesRouteChildren: ApiPublicGamesRouteChildren = {
+  ApiPublicGamesGameIdFinishRoute: ApiPublicGamesGameIdFinishRoute,
+  ApiPublicGamesGameIdItemsRoute: ApiPublicGamesGameIdItemsRoute,
+}
+
+const ApiPublicGamesRouteWithChildren = ApiPublicGamesRoute._addFileChildren(
+  ApiPublicGamesRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ApiPublicAffinityRoute: ApiPublicAffinityRoute,
+  ApiPublicCollectionRoute: ApiPublicCollectionRoute,
+  ApiPublicDailyClaimRoute: ApiPublicDailyClaimRoute,
+  ApiPublicDescentsRoute: ApiPublicDescentsRoute,
+  ApiPublicGamesRoute: ApiPublicGamesRouteWithChildren,
+  ApiPublicProfileRoute: ApiPublicProfileRoute,
+  ApiPublicVersionRoute: ApiPublicVersionRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

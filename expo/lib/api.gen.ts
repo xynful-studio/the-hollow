@@ -1,0 +1,96 @@
+// lovable-skill: expo-backend-api@14. Generated from src/routes/api/public/ by `bun run gen:api`; do not edit.
+import { api, setTokenProvider } from "./lovable-api";
+import { getAccessToken } from "./api-auth";
+
+export { ApiError } from "./lovable-api";
+
+setTokenProvider(getAccessToken);
+
+export interface ClaimDailyOutput {
+  claimed: boolean;
+  glimmer: number;
+}
+export function claimDaily(): Promise<ClaimDailyOutput> {
+  return api.post<ClaimDailyOutput>(`/api/public/daily-claim`);
+}
+
+export interface FinishGameInput {
+  gameId: string;
+  won: boolean;
+  clockRemainingSeconds: number;
+  clockTotalSeconds: number;
+}
+export interface FinishGameOutput {
+  glimmerAwarded: number;
+  flagged: boolean;
+  glimmer: number;
+}
+export function finishGame(input: FinishGameInput): Promise<FinishGameOutput> {
+  const { gameId, ...rest } = input;
+  return api.post<FinishGameOutput>(`/api/public/games/${encodeURIComponent(String(gameId))}/finish`, rest);
+}
+
+export interface GetProfileOutput {
+  displayName: string;
+  avatar: string;
+  glimmer: number;
+  lanterns: number;
+  pullsSinceRare: number;
+}
+export function getProfile(): Promise<GetProfileOutput> {
+  return api.get<GetProfileOutput>(`/api/public/profile`);
+}
+
+export interface LevelAffinityInput {
+  cardId: string;
+}
+export interface LevelAffinityOutput {
+  level: number;
+}
+export function levelAffinity(input: LevelAffinityInput): Promise<LevelAffinityOutput> {
+  return api.post<LevelAffinityOutput>(`/api/public/affinity`, input);
+}
+
+export interface ListCollectionOutput {
+  cards: {
+    cardId: string;
+    name: string;
+    kind: string;
+    rarity: string;
+    boonKey: string;
+    artUrl: string | null;
+    copies: number;
+    level: number;
+  }[];
+}
+export function listCollection(): Promise<ListCollectionOutput> {
+  return api.get<ListCollectionOutput>(`/api/public/collection`);
+}
+
+export interface OpenDescentOutput {
+  cardId: string;
+  glimmer: number;
+  pullsSinceRare: number;
+}
+export function openDescent(): Promise<OpenDescentOutput> {
+  return api.post<OpenDescentOutput>(`/api/public/descents`);
+}
+
+export interface StartGameOutput {
+  gameId: string;
+}
+export function startGame(): Promise<StartGameOutput> {
+  return api.post<StartGameOutput>(`/api/public/games`);
+}
+
+export interface UseItemInput {
+  gameId: string;
+  cardId: string;
+}
+export interface UseItemOutput {
+  boonKey: string;
+}
+export function useItem(input: UseItemInput): Promise<UseItemOutput> {
+  const { gameId, ...rest } = input;
+  return api.post<UseItemOutput>(`/api/public/games/${encodeURIComponent(String(gameId))}/items`, rest);
+}
