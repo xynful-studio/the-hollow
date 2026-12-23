@@ -357,7 +357,10 @@ export default function TableScreen() {
       </View>
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: space.margin, gap: space.group, paddingBottom: space.group }}>
-        {/* Stock, waste, Flick's peek slot, then the four foundations. */}
+        {/* Stock, waste, Flick's peek slot, then the four foundations.
+            The waste and foundation cards carry their own press handlers: a Pressable
+            nested inside another Pressable swallows taps on web (and the child always
+            wins the responder on native), so the handler must live on the card itself. */}
         <View style={{ flexDirection: "row", gap }}>
           <Pressable onPress={onStockTap} accessibilityLabel="Draw a card">
             {stockTop ? (
@@ -368,13 +371,17 @@ export default function TableScreen() {
               <EmptySlot w={cardW} h={cardH} />
             )}
           </Pressable>
-          <Pressable onPress={onWasteTap} accessibilityLabel="Top of the waste">
-            {wasteTop ? (
-              <CardFace card={wasteTop} w={cardW} h={cardH} selected={selection?.from === "waste"} />
-            ) : (
-              <EmptySlot w={cardW} h={cardH} />
-            )}
-          </Pressable>
+          {wasteTop ? (
+            <CardFace
+              card={wasteTop}
+              w={cardW}
+              h={cardH}
+              selected={selection?.from === "waste"}
+              onPress={onWasteTap}
+            />
+          ) : (
+            <EmptySlot w={cardW} h={cardH} />
+          )}
           <View style={{ width: cardW, height: cardH }}>
             {peekCard ? (
               <View style={{ opacity: 0.6 }}>
@@ -385,13 +392,25 @@ export default function TableScreen() {
           {game.foundations.map((pile, f) => {
             const top = pile[pile.length - 1];
             const selected = selection?.from === "foundation" && selection.pile === f;
+            if (top) {
+              return (
+                <CardFace
+                  key={f}
+                  card={top}
+                  w={cardW}
+                  h={cardH}
+                  selected={selected}
+                  onPress={() => onFoundationTap(f as FoundationIndex)}
+                />
+              );
+            }
             return (
-              <Pressable key={f} onPress={() => onFoundationTap(f as FoundationIndex)} accessibilityLabel={`Foundation ${f + 1}`}>
-                {top ? (
-                  <CardFace card={top} w={cardW} h={cardH} selected={selected} />
-                ) : (
-                  <EmptySlot w={cardW} h={cardH} label="A" />
-                )}
+              <Pressable
+                key={f}
+                onPress={() => onFoundationTap(f as FoundationIndex)}
+                accessibilityLabel={`Foundation ${f + 1}`}
+              >
+                <EmptySlot w={cardW} h={cardH} label="A" />
               </Pressable>
             );
           })}
