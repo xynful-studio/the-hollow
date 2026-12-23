@@ -14,6 +14,7 @@ export const Route = createFileRoute("/api/public/descents")({
           name: z.string(),
           kind: z.string(),
           rarity: z.string(),
+          boonKey: z.string(),
           artUrl: z.string().nullable(),
           glimmer: z.number().int(),
           pullsSinceRare: z.number().int(),
@@ -26,7 +27,7 @@ export const Route = createFileRoute("/api/public/descents")({
           if (!row) throw new Error("open_descent returned no row");
           const card = await supabase
             .from("hollow_cards")
-            .select("name, kind, rarity, art_url")
+            .select("name, kind, rarity, boon_key, art_url")
             .eq("id", row.card_id)
             .single();
           if (card.error) throw card.error;
@@ -35,6 +36,7 @@ export const Route = createFileRoute("/api/public/descents")({
             name: card.data.name,
             kind: card.data.kind,
             rarity: card.data.rarity,
+            boonKey: card.data.boon_key,
             artUrl: card.data.art_url,
             glimmer: row.glimmer,
             pullsSinceRare: row.pulls_since_rare,
