@@ -15,9 +15,7 @@
       "when": 1797985185082,
       "tag": "0001_finish_game_server_clock_and_extra_time_key",
       "breakpoints": true
-    }
-  ]
-}
+    },
     {
       "idx": 2,
       "version": "7",
@@ -25,3 +23,6 @@
       "tag": "0002_audit_par_clock_anti_farm",
       "breakpoints": true
     }
+  ]
+}
+    
