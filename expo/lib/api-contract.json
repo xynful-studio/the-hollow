@@ -30,6 +30,27 @@
       }
     },
     {
+      "name": "deleteAccount",
+      "method": "DELETE",
+      "path": "/api/public/account",
+      "file": "src/routes/api/public/account.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "finishGame",
       "method": "POST",
       "path": "/api/public/games/$gameId/finish",
@@ -46,23 +67,11 @@
           },
           "won": {
             "type": "boolean"
-          },
-          "clockRemainingSeconds": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "clockTotalSeconds": {
-            "type": "integer",
-            "exclusiveMinimum": 0,
-            "maximum": 9007199254740991
           }
         },
         "required": [
           "gameId",
-          "won",
-          "clockRemainingSeconds",
-          "clockTotalSeconds"
+          "won"
         ]
       },
       "output": {
@@ -118,6 +127,18 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
+          "secondsToNextLantern": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "pullsSinceRare": {
             "type": "integer",
             "minimum": -9007199254740991,
@@ -129,6 +150,7 @@
           "avatar",
           "glimmer",
           "lanterns",
+          "secondsToNextLantern",
           "pullsSinceRare"
         ],
         "additionalProperties": false
@@ -256,6 +278,21 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "rarity": {
+            "type": "string"
+          },
+          "artUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "glimmer": {
             "type": "integer",
             "minimum": -9007199254740991,
@@ -269,6 +306,10 @@
         },
         "required": [
           "cardId",
+          "name",
+          "kind",
+          "rarity",
+          "artUrl",
           "glimmer",
           "pullsSinceRare"
         ],
@@ -345,14 +386,16 @@
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/hollow-rules.ts": "sha256:925b2828d240760c3dae132c8850e0f2fe007461bea9a9c86152cdbb9cbf2bb0",
+    "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
+    "src/routes/api/public/account.ts": "sha256:42410ef13f2ecd36f5ff5ff3b06dc09890d9e395349fcc179674affa7b5bb971",
     "src/routes/api/public/affinity.ts": "sha256:f013e2cc468184cc018e072e2f0c7327edb4c7f4800d558c9c931f14c3a51a7e",
     "src/routes/api/public/collection.ts": "sha256:92a608d0032dafd3eb4c720bc825841550a65ece687013c593adb51f4448ce6c",
     "src/routes/api/public/daily-claim.ts": "sha256:1de23b12999b80c472980cd514e1585f4d04d5fd9939839cd547030c8e9471ef",
-    "src/routes/api/public/descents.ts": "sha256:f23a34841903387dbb09bbb86875012ee6b0cf18b8b7cc9f6cbabcc4688fb4c3",
-    "src/routes/api/public/games.$gameId.finish.ts": "sha256:ac6f550647f01e5b7621a61a2900bf51c899acef2fd370f3577eedd46e65b5f6",
+    "src/routes/api/public/descents.ts": "sha256:1c24d9b7c8ffc64e4b08b8ea98d5139366f33c5a07b98f3893ca6b47650a42b8",
+    "src/routes/api/public/games.$gameId.finish.ts": "sha256:1c8fcf90bdf350ce9188f78bfcec61282fa7e4f3fe1cfcdafea238f43b99d689",
     "src/routes/api/public/games.$gameId.items.ts": "sha256:be01e1bfac5ad19a64851bb9219e4f89b24b182ff0b5ce3d1379afe2c2970578",
     "src/routes/api/public/games.ts": "sha256:c3176fbbbe515f5864aa80ac48dbaaec673cc61bca5a8d22356c6b2977cbb5b6",
-    "src/routes/api/public/profile.ts": "sha256:bf18810beffdb5555a4ba18156a5de2f0eb3c291fdfca4c7924e3b6120219a4e",
+    "src/routes/api/public/profile.ts": "sha256:a7acb8d034b2230e76d4ea429a22b03ffa2b4c8d60eb702fbbb82554ff1acabe",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
   }
 }

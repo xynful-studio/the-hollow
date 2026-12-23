@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiPublicAccountRouteImport } from './routes/api/public/account'
 import { Route as ApiPublicAffinityRouteImport } from './routes/api/public/affinity'
 import { Route as ApiPublicCollectionRouteImport } from './routes/api/public/collection'
 import { Route as ApiPublicDailyClaimRouteImport } from './routes/api/public/daily-claim'
@@ -23,6 +24,11 @@ import { Route as ApiPublicGamesGameIdItemsRouteImport } from './routes/api/publ
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAccountRoute = ApiPublicAccountRouteImport.update({
+  id: '/api/public/account',
+  path: '/api/public/account',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicAffinityRoute = ApiPublicAffinityRouteImport.update({
@@ -75,6 +81,7 @@ const ApiPublicGamesGameIdItemsRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/affinity': typeof ApiPublicAffinityRoute
   '/api/public/collection': typeof ApiPublicCollectionRoute
   '/api/public/daily-claim': typeof ApiPublicDailyClaimRoute
@@ -87,6 +94,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/affinity': typeof ApiPublicAffinityRoute
   '/api/public/collection': typeof ApiPublicCollectionRoute
   '/api/public/daily-claim': typeof ApiPublicDailyClaimRoute
@@ -100,6 +108,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/affinity': typeof ApiPublicAffinityRoute
   '/api/public/collection': typeof ApiPublicCollectionRoute
   '/api/public/daily-claim': typeof ApiPublicDailyClaimRoute
@@ -114,6 +123,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/api/public/account'
     | '/api/public/affinity'
     | '/api/public/collection'
     | '/api/public/daily-claim'
@@ -126,6 +136,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/api/public/account'
     | '/api/public/affinity'
     | '/api/public/collection'
     | '/api/public/daily-claim'
@@ -138,6 +149,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/api/public/account'
     | '/api/public/affinity'
     | '/api/public/collection'
     | '/api/public/daily-claim'
@@ -151,6 +163,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ApiPublicAccountRoute: typeof ApiPublicAccountRoute
   ApiPublicAffinityRoute: typeof ApiPublicAffinityRoute
   ApiPublicCollectionRoute: typeof ApiPublicCollectionRoute
   ApiPublicDailyClaimRoute: typeof ApiPublicDailyClaimRoute
@@ -167,6 +180,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/account': {
+      id: '/api/public/account'
+      path: '/api/public/account'
+      fullPath: '/api/public/account'
+      preLoaderRoute: typeof ApiPublicAccountRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/affinity': {
@@ -251,6 +271,7 @@ const ApiPublicGamesRouteWithChildren = ApiPublicGamesRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ApiPublicAccountRoute: ApiPublicAccountRoute,
   ApiPublicAffinityRoute: ApiPublicAffinityRoute,
   ApiPublicCollectionRoute: ApiPublicCollectionRoute,
   ApiPublicDailyClaimRoute: ApiPublicDailyClaimRoute,

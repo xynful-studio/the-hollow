@@ -8,6 +8,13 @@
       "when": 1797982929030,
       "tag": "0000_hollow_v0_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797985185082,
+      "tag": "0001_finish_game_server_clock_and_extra_time_key",
+      "breakpoints": true
     }
   ]
 }

@@ -18,6 +18,8 @@ import { platformStackOptions } from "../components/native/stackOptions";
 import { OSBridge } from "../components/os/OSBridge";
 import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
+import { PlayerProvider } from "../lib/player";
+import { useSession } from "../lib/supabase-auth";
 import { navigationThemes, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
 
@@ -57,6 +59,7 @@ export default function RootLayout() {
   const scheme = useAppColorScheme();
   const entranceReady = useEntranceReady();
   const [fontsLoaded, fontError] = useFonts({ YoungSerif_400Regular });
+  const { session, loading: sessionLoading } = useSession();
 
   useLayoutEffect(() => {
     // Native applies app.json's userInterfaceStyle itself; on web nothing reads it, so seed NativeWind's store.
@@ -75,6 +78,9 @@ export default function RootLayout() {
   if (!entranceReady) return null;
   // Names fall back to the system face if the font cannot load, rather than holding the app closed.
   if (!fontsLoaded && !fontError) return null;
+  // The saved session is read from the phone before any screen is chosen, so a signed-in player never sees sign-in.
+  if (sessionLoading) return null;
+  const signedIn = session !== null;
 
   return (
     // Native gesture components need this root, and Expo Router does not provide it.
@@ -90,12 +96,23 @@ export default function RootLayout() {
                 <StatusBar style="light" />
                 <LovableApiGate>
                   <ExpandHost>
-                    <Stack
-                      screenOptions={{
-                        headerShown: false,
-                        ...platformStackOptions,
-                      }}
-                    />
+                    <PlayerProvider userId={session?.user.id ?? null}>
+                      {/* Everything in The Hollow belongs to an account, so the tabs open only once signed in. */}
+                      <Stack
+                        screenOptions={{
+                          headerShown: false,
+                          ...platformStackOptions,
+                        }}
+                      >
+                        <Stack.Protected guard={signedIn}>
+                          <Stack.Screen name="(tabs)" />
+                        </Stack.Protected>
+                        <Stack.Protected guard={!signedIn}>
+                          <Stack.Screen name="sign-in" />
+                          <Stack.Screen name="sign-up" />
+                        </Stack.Protected>
+                      </Stack>
+                    </PlayerProvider>
                   </ExpandHost>
                 </LovableApiGate>
                 <ToastHost />

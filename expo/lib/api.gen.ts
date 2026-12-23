@@ -14,11 +14,16 @@ export function claimDaily(): Promise<ClaimDailyOutput> {
   return api.post<ClaimDailyOutput>(`/api/public/daily-claim`);
 }
 
+export interface DeleteAccountOutput {
+  deleted: boolean;
+}
+export function deleteAccount(): Promise<DeleteAccountOutput> {
+  return api.delete<DeleteAccountOutput>(`/api/public/account`);
+}
+
 export interface FinishGameInput {
   gameId: string;
   won: boolean;
-  clockRemainingSeconds: number;
-  clockTotalSeconds: number;
 }
 export interface FinishGameOutput {
   glimmerAwarded: number;
@@ -35,6 +40,7 @@ export interface GetProfileOutput {
   avatar: string;
   glimmer: number;
   lanterns: number;
+  secondsToNextLantern: number | null;
   pullsSinceRare: number;
 }
 export function getProfile(): Promise<GetProfileOutput> {
@@ -69,6 +75,10 @@ export function listCollection(): Promise<ListCollectionOutput> {
 
 export interface OpenDescentOutput {
   cardId: string;
+  name: string;
+  kind: string;
+  rarity: string;
+  artUrl: string | null;
   glimmer: number;
   pullsSinceRare: number;
 }

@@ -234,13 +234,7 @@ export type Database = {
       }
       current_lanterns: { Args: { p_last_energy_at: string }; Returns: number }
       finish_game: {
-        Args: {
-          p_clock_remaining_seconds: number
-          p_clock_total_seconds: number
-          p_game_id: string
-          p_user_id: string
-          p_won: boolean
-        }
+        Args: { p_game_id: string; p_user_id: string; p_won: boolean }
         Returns: {
           flagged: boolean
           glimmer: number
@@ -258,6 +252,10 @@ export type Database = {
           glimmer: number
           pulls_since_rare: number
         }[]
+      }
+      seconds_to_next_lantern: {
+        Args: { p_last_energy_at: string }
+        Returns: number
       }
       start_game: { Args: { p_user_id: string }; Returns: string }
       use_item: {

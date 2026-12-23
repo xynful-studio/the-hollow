@@ -1,5 +1,6 @@
 import { Image, type ImageSource } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
+import type { ReactNode } from "react";
 import { Platform, ScrollView, Text, View } from "react-native";
 
 import { useTabBarClearance } from "@/components/floating-tab-bar";
@@ -12,10 +13,12 @@ interface PortraitScreenProps {
   portraitLabel: string;
   name: string;
   line?: string;
+  /** What the room offers, beneath its keeper's line. */
+  children?: ReactNode;
 }
 
 /** A room in the tree: its keeper's portrait runs to the screen's edges and fades into the ground like lantern light. */
-export function PortraitScreen({ portrait, portraitLabel, name, line }: PortraitScreenProps) {
+export function PortraitScreen({ portrait, portraitLabel, name, line, children }: PortraitScreenProps) {
   const c = useThemeColors();
   const clearance = useTabBarClearance();
   return (
@@ -23,7 +26,7 @@ export function PortraitScreen({ portrait, portraitLabel, name, line }: Portrait
       className="flex-1 bg-background"
       contentContainerStyle={{ paddingBottom: Platform.OS === "web" ? clearance : space.group }}
     >
-      <View style={{ width: "100%", aspectRatio: 4 / 5, maxHeight: 620 }}>
+      <View style={{ width: "100%", aspectRatio: children ? 1 : 4 / 5, maxHeight: children ? 420 : 620 }}>
         <Image
           source={portrait}
           contentFit="cover"
@@ -48,6 +51,9 @@ export function PortraitScreen({ portrait, portraitLabel, name, line }: Portrait
         </Text>
         {line ? <Text style={{ fontSize: 17, lineHeight: 24, color: c.mutedForeground }}>{line}</Text> : null}
       </View>
+      {children ? (
+        <View style={[readable, { paddingHorizontal: space.margin, marginTop: space.group, gap: space.inset }]}>{children}</View>
+      ) : null}
     </ScrollView>
   );
 }
