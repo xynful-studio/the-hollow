@@ -78,6 +78,7 @@ export interface OpenDescentOutput {
   name: string;
   kind: string;
   rarity: string;
+  boonKey: string;
   artUrl: string | null;
   glimmer: number;
   pullsSinceRare: number;
