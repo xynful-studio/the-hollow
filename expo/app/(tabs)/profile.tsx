@@ -54,7 +54,7 @@ export default function ProfileScreen() {
     try {
       const out = await claimDaily();
       if (out.claimed) {
-        flashNote(`+${out.glimmer} Glimmer. The day is lit.`);
+        flashNote(`+${DAILY_GILMMER} Glimmer. The day is lit. You hold ${out.glimmer}.`);
       } else {
         flashNote("The lantern is already lit for today.");
       }
