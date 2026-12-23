@@ -91,8 +91,10 @@ export default function TableScreen() {
         const { cards } = await listCollection();
         if (!alive) return;
         const owned: OwnedCard[] = cards.map((card) => ({ boonKey: card.boonKey, level: card.level }));
-        setEchoCardId(cards.find((card) => card.boonKey === "echo_thread")?.cardId ?? null);
-        setOilCardId(cards.find((card) => card.boonKey === "lantern_oil")?.cardId ?? null);
+        // The database's canonical boon keys for the two items are "undo" (Echo Thread)
+        // and "extra_time" (Lantern Oil), per migration 0001; the card slugs differ.
+        setEchoCardId(cards.find((card) => card.boonKey === "undo")?.cardId ?? null);
+        setOilCardId(cards.find((card) => card.boonKey === "extra_time")?.cardId ?? null);
         setGame(newGame(seedFromGameId(gameId), computeBoons(owned)));
       } catch (err) {
         if (alive) setLoadError(err instanceof Error ? err.message : "The deck would not deal.");
@@ -176,6 +178,15 @@ export default function TableScreen() {
 
   const onWasteTap = () => {
     if (!game || game.waste.length === 0) return;
+    // A second tap sends the waste top home to a foundation, like the stacks do.
+    const now = Date.now();
+    const again = lastTapRef.current?.key === "waste" && now - lastTapRef.current.at < 300;
+    lastTapRef.current = { key: "waste", at: now };
+    if (again) {
+      lastTapRef.current = null;
+      autoToFoundation({ from: "waste" });
+      return;
+    }
     setSelection((prev) => (prev && prev.from === "waste" ? null : { from: "waste" }));
   };
 
