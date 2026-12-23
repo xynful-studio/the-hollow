@@ -1,0 +1,35 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "info": {
+      "en-US": {
+        "title": "The Hollow: Card Game",
+        "subtitle": "Descend, collect, and fold",
+        "description": "Take a seat at a table where nobody hurries.\n\nThe Hollow is a card game with a quiet, moody atmosphere. Baru, your dealer, shuffles unhurried, and every hand is yours to play out or fold when the odds turn against you.\n\nEarn Glimmer and Lanterns as you play, and watch them gather on your profile once you create an account. Cards you own are kept together in your collection, ready to revisit whenever you like.\n\nThe design is soft and tactile, with warm serif type, gentle gradients, glass effects, and subtle haptics that make each deal feel considered.\n\nCreate a free account with your email, sign in, and pick up your game wherever you left off.\n\nPull up a chair. The deck is waiting.",
+        "keywords": [
+          "cards",
+          "deal",
+          "dealer",
+          "deck",
+          "hand",
+          "collection",
+          "lantern",
+          "glimmer",
+          "descent",
+          "shuffle",
+          "table"
+        ],
+        "promoText": ""
+      }
+    }
+  },
+  "play": {
+    "info": {
+      "en-US": {
+        "title": "The Hollow: Card Game",
+        "shortDescription": "A calm card game of dealt hands, collected cards, Glimmer and Lanterns.",
+        "fullDescription": "The Hollow is a card game made for slow, unhurried play. Sit down across from Baru, the dealer, who shuffles with patience while you decide how to play your hand.\n\nEvery round asks a simple question: stay in, or fold? Choose well, and your progress is rewarded with two currencies, Glimmer and Lanterns, which are tracked on your profile once you sign in.\n\nBuild your collection\nCards you own are gathered in one place, so you can look back over your deck whenever you want. Each addition makes the collection feel more like yours.\n\nGo deeper\nA dedicated descent tab invites you to venture further into the game, while the home screen keeps your balance of Glimmer and Lanterns close at hand.\n\nA considered look and feel\nThe interface uses warm serif typography, soft gradients, and glass-style surfaces. Haptic feedback adds a gentle tactile touch to the table, and notifications can bring you back when a new hand is waiting.\n\nSimple accounts\nSign up with your email, confirm it, and sign in to keep your cards and currencies attached to you. Your progress stays with your account.\n\nIf you enjoy card games with a patient pace and a moody atmosphere, this one is worth a seat. Take your place, let the dealer shuffle, and see what the next hand brings."
+      }
+    }
+  }
+}
