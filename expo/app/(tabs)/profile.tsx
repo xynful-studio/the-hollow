@@ -1,13 +1,14 @@
 import { useCallback, useRef, useState } from "react";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useFocusEffect } from "expo-router";
 import { Platform, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTabBarClearance } from "@/components/floating-tab-bar";
+import { Avatar } from "@/components/hollow/Avatar";
 import { ScreenTitle } from "@/components/hollow/ScreenTitle";
 import { Button } from "@/components/ui/Button";
 import { claimDaily, deleteAccount, getProfile, type GetProfileOutput } from "@/lib/api.gen";
-import { DAILY_GILMMER, PITY_PULLS } from "@/lib/economy";
+import { DAILY_GILMMER, LOSS_GILMMER, PAR_SECONDS, PITY_PULLS } from "@/lib/economy";
 import { readable } from "@/lib/layout";
 import { supabase } from "@/integrations/supabase/client";
 import { displayFont, hairline, radius, space, useThemeColors } from "@/lib/theme";
@@ -19,7 +20,6 @@ export default function ProfileScreen() {
   const c = useThemeColors();
   const insets = useSafeAreaInsets();
   const clearance = useTabBarClearance();
-  const router = useRouter();
   const [profile, setProfile] = useState<GetProfileOutput | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -101,6 +101,7 @@ export default function ProfileScreen() {
   const nextLantern =
     profile?.secondsToNextLantern != null ? `next in ${Math.ceil(profile.secondsToNextLantern / 60)}m` : null;
   const pityLeft = Math.max(0, PITY_PULLS - (profile?.pullsSinceRare ?? 0));
+  const parLabel = `${Math.floor(PAR_SECONDS / 60)}:${String(PAR_SECONDS % 60).padStart(2, "0")}`;
 
   const balances: { label: string; value: string | null; hint?: string }[] = [
     { label: "Glimmer", value: profile ? `${profile.glimmer}` : null },
@@ -123,22 +124,7 @@ export default function ProfileScreen() {
     >
       <ScreenTitle>Profile</ScreenTitle>
       <View style={{ flexDirection: "row", alignItems: "center", gap: space.item }}>
-        {profile?.avatar ? (
-          <View
-            style={{
-              width: 56,
-              height: 56,
-              borderRadius: 30,
-              backgroundColor: c.secondary,
-              borderWidth: hairline,
-              borderColor: c.border,
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <Text style={{ fontSize: 24, color: c.foreground }}>{profile.avatar.slice(0, 2)}</Text>
-          </View>
-        ) : null}
+        {profile?.avatar ? <Avatar avatar={profile.avatar} /> : null}
         <Text style={{ fontFamily: displayFont, fontSize: 26, color: c.foreground }}>
           {profile?.displayName ?? "—"}
         </Text>
@@ -171,7 +157,7 @@ export default function ProfileScreen() {
       </Button>
       {note ? <Text style={{ fontSize: 13, color: c.primary, textAlign: "center" }}>{note}</Text> : null}
       <Text style={{ fontSize: 13, lineHeight: 19, color: c.mutedForeground }}>
-        Wins pay Glimmer against an 8:00 par; the day’s lantern adds {DAILY_GILMMER}; Rill ferries {6} home from
+        Wins pay Glimmer against a {parLabel} par; the day’s lantern adds {DAILY_GILMMER}; Rill ferries {LOSS_GILMMER} home from
         every loss. Nothing here can be bought for money — only earned.
       </Text>
       <View style={{ marginTop: space.group, gap: space.stack }}>
