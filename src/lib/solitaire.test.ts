@@ -177,7 +177,7 @@ describe("move legality", () => {
     const result = applyMove(state, { type: "move", from: { tableau: 0 }, to: { tableau: 1 }, count: 3 });
     expect(result.ok).toBe(true);
     const next = (result as { value: GameState }).value;
-    expect(next.tableau[0].length).toBe(0);
+    expect(next.tableau[0]?.length).toBe(0);
     expect(next.tableau[1]).toEqual(run);
   });
 
