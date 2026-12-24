@@ -14,6 +14,7 @@ import {
   peekStock,
   seedFromGameId,
   undoLast,
+  validMoves,
   type Card,
   type Destination,
   type FoundationIndex,
@@ -24,11 +25,14 @@ import {
 } from "@/lib/solitaire";
 import { displayFont, hairline, space, useThemeColors } from "@/lib/theme";
 
-// The table. Baru deals seven piles and steps back; you tap a card, then tap where
-// it goes (tap it twice to send it home to a foundation). The phone keeps the board;
-// the server keeps the clock and the purse: startGame created this hand's row before
-// the screen opened, and finishGame measures duration server-side, so the count-up
-// here is display only.
+// The table. Baru deals seven piles and steps back. A single tap sends a card with
+// only one good home straight there (a foundation first, then a lone tableau spot);
+// a card with choices waits to be picked up, then tapped where it goes, and a quick
+// second tap still tries the foundations. When the stock is spent and every card is
+// face up, the Hollow carries the rest home on its own; when nothing legal remains
+// at all, the banner says so. The phone keeps the board; the server keeps the clock
+// and the purse: startGame created this hand's row before the screen opened, and
+// finishGame measures duration server-side, so the count-up here is display only.
 //
 // Item spends send the owned copy's cardId (a UUID, per the useItem contract), never
 // the boon key; Flick's peeks are a passive level-per-game boon, so the phone tracks
@@ -75,6 +79,8 @@ export default function TableScreen() {
   const [oilCardId, setOilCardId] = useState<string | null>(null);
   const finishedRef = useRef(false);
   const lastTapRef = useRef<{ key: string; at: number } | null>(null);
+  /** Guards the auto-finish cascade against re-entry while cards are still walking. */
+  const autoRef = useRef(false);
   const noteTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // The deal: the server's game id is the seed, so this table and the server's
@@ -180,6 +186,95 @@ export default function TableScreen() {
     flashNote("No foundation will take it yet.");
   };
 
+  /** Single-tap transfer: a card with exactly one good home goes there on its own.
+   *  Foundations always win (sending a card home is nearly always right); a lone
+   *  tableau spot is unambiguous too. A card with two or more spots stays put and
+   *  waits for a deliberate tap-then-tap, so the smart tap never steals a choice. */
+  const smartTransfer = (source: { from: "waste" } | { from: "tableau"; pile: TableauIndex; cardIndex: number }): boolean => {
+    if (!game) return false;
+    const count = source.from === "waste" ? 1 : game.tableau[source.pile]!.length - source.cardIndex;
+    // A foundation takes one card: the waste top, or a run's very top card.
+    if (count === 1) {
+      for (let f = 0; f < 4; f++) {
+        const to: Destination = { foundation: f as FoundationIndex };
+        const move: Move =
+          source.from === "waste"
+            ? { type: "move", from: "waste", to, count: 1 }
+            : { type: "move", from: { tableau: source.pile }, to, count: 1 };
+        if (commit(move, true)) return true;
+      }
+    }
+    // Probe the tableau spots for the whole held run; exactly one means no guesswork.
+    const spots: Destination[] = [];
+    for (let t = 0; t < 7; t++) {
+      if (source.from === "tableau" && t === source.pile) continue;
+      const to: Destination = { tableau: t as TableauIndex };
+      const move: Move =
+        source.from === "waste"
+          ? { type: "move", from: "waste", to, count: 1 }
+          : { type: "move", from: { tableau: source.pile }, to, count };
+      if (applyMove(game, move).ok) spots.push(to);
+    }
+    if (spots.length === 1) {
+      const to = spots[0]!;
+      const move: Move =
+        source.from === "waste"
+          ? { type: "move", from: "waste", to, count: 1 }
+          : { type: "move", from: { tableau: source.pile }, to, count };
+      return commit(move, true);
+    }
+    return false;
+  };
+
+  /** Auto-finish: once the stock is spent and every card is face up, the remaining
+   *  runs are always completable; the Hollow walks them home one card at a time. */
+  const runAutoFinish = (from: GameState) => {
+    if (autoRef.current) return;
+    autoRef.current = true;
+    setSelection(null);
+    setBusy(true);
+    flashNote("The Hollow carries them home.");
+    const sendNext = (state: GameState) => {
+      for (let t = 0; t < 7; t++) {
+        if (state.tableau[t]!.length === 0) continue;
+        for (let f = 0; f < 4; f++) {
+          const outcome = applyMove(state, {
+            type: "move",
+            from: { tableau: t as TableauIndex },
+            to: { foundation: f as FoundationIndex },
+            count: 1,
+          });
+          if (outcome.ok) {
+            setGame(outcome.value);
+            if (isWin(outcome.value)) {
+              autoRef.current = false;
+              setBusy(false);
+              void finish(true);
+              return;
+            }
+            setTimeout(() => sendNext(outcome.value), 150);
+            return;
+          }
+        }
+      }
+      // Nothing more will go home; the banner takes it from here.
+      autoRef.current = false;
+      setBusy(false);
+    };
+    sendNext(from);
+  };
+
+  // The trigger watches the board: stock spent, waste spent, every card face up.
+  useEffect(() => {
+    if (!playing || !game || autoRef.current) return;
+    const swept =
+      game.stock.length === 0 &&
+      game.waste.length === 0 &&
+      !isWin(game) &&
+      game.tableau.every((pile) => pile.every((card) => card.faceUp));
+    if (swept) runAutoFinish(game);
+  }, [game, playing]);
+
   const onStockTap = () => {
     if (!commit({ type: "draw" }, true)) flashNote("The stock and waste are both spent.");
   };
@@ -195,6 +290,8 @@ export default function TableScreen() {
       autoToFoundation({ from: "waste" });
       return;
     }
+    // A single tap sends the waste top home when its home is unambiguous.
+    if (smartTransfer({ from: "waste" })) return;
     setSelection((prev) => (prev && prev.from === "waste" ? null : { from: "waste" }));
   };
 
@@ -238,7 +335,8 @@ export default function TableScreen() {
       if (!tryMoveTo({ tableau: pile })) setSelection({ from: "tableau", pile, cardIndex });
       return;
     }
-    setSelection({ from: "tableau", pile, cardIndex });
+    // A single tap sends a card with one good home there on its own; the rest wait.
+    if (!smartTransfer({ from: "tableau", pile, cardIndex })) setSelection({ from: "tableau", pile, cardIndex });
   };
 
   /** Tapping the bare ground of a column drops a held King there. */
@@ -370,12 +468,14 @@ export default function TableScreen() {
   const wasteTop = game.waste[game.waste.length - 1];
   const scoredSeconds = Math.max(0, elapsed - OIL_SECONDS * oilsUsed);
   const peeksLeft = game.boons.peeks - peeksUsed;
+  // A draw counts as a move, so this is only true when nothing legal remains at all.
+  const stuck = result === null && validMoves(game).length === 0;
 
   return (
     <View style={{ flex: 1, backgroundColor: c.background, paddingTop: insets.top + space.inline }}>
       {/* The clock: count-up, par underneath. The server's word is final. */}
       <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: space.margin, paddingVertical: space.item, gap: space.item }}>
-        <Button variant="tinted" onPress={() => setFoldConfirm(true)}>
+        <Button variant="tinted" onPress={() => setFoldConfirm(true)} disabled={busy}>
           Fold
         </Button>
         <View style={{ flex: 1, alignItems: "center" }}>
@@ -387,6 +487,13 @@ export default function TableScreen() {
         </View>
         <View style={{ minWidth: 64 }} />
       </View>
+
+      {/* The dead-end banner: no draw left, nothing will stack, nothing will go home. */}
+      {stuck ? (
+        <Text style={{ fontSize: 13, color: c.primary, textAlign: "center", paddingBottom: space.item }}>
+          No moves remain. Fold, or rewind with the Thread.
+        </Text>
+      ) : null}
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: space.margin, gap: space.group, paddingBottom: space.group }}>
         {/* Stock, waste, Flick's peek slot, then the four foundations.
