@@ -21,6 +21,13 @@ export const tabs: AppTab[] = [
     web: "arrow_circle_down",
   },
   {
+    name: "shop",
+    title: "Shop",
+    sf: { default: "bag", selected: "bag.fill" },
+    md: "shopping_bag",
+    web: "shopping_bag",
+  },
+  {
     name: "collection",
     title: "Collection",
     sf: { default: "square.grid.2x2", selected: "square.grid.2x2.fill" },
