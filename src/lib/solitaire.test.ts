@@ -13,8 +13,7 @@ import {
 } from "./solitaire";
 import { type ActiveBoons } from "./effects";
 
-const NO_BOONS: ActiveBoons = { peeks: 0, lossBonus: 0, clockSpeed: 1, winMultiplier: 1, jokers: 0 };
-
+const NO_BOONS: ActiveBoons = { peeks: 0, lossBonus: 0, clockSpeed: 1, winMultiplier: 1, jokers: 0, undos: 0 };
 function card(suit: Card["suit"], rank: number, faceUp = true, joker = false): Card {
   return joker ? { suit, rank, faceUp, joker: true } : { suit, rank, faceUp };
 }
