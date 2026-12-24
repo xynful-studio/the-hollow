@@ -36,7 +36,8 @@ import { displayFont, hairline, space, useThemeColors } from "@/lib/theme";
 //
 // Item spends send the owned copy's cardId (a UUID, per the useItem contract), never
 // the boon key; Flick's peeks are a passive level-per-game boon, so the phone tracks
-// those itself.
+// those itself. Skein's free undos work the same way: one rewind per level, each
+// game, tracked by the phone and spent before any Echo Thread copy.
 
 const RANK_LABEL = ["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
 const SUIT_GLYPH: Record<Suit, string> = { hearts: "♥", diamonds: "♦", clubs: "♣", spades: "♠" };
@@ -69,6 +70,7 @@ export default function TableScreen() {
   const [elapsed, setElapsed] = useState(0);
   const [oilsUsed, setOilsUsed] = useState(0);
   const [peeksUsed, setPeeksUsed] = useState(0);
+  const [freeUndosLeft, setFreeUndosLeft] = useState(0);
   const [peekCard, setPeekCard] = useState<Card | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [result, setResult] = useState<Finished | null>(null);
@@ -85,7 +87,7 @@ export default function TableScreen() {
 
   // The deal: the server's game id is the seed, so this table and the server's
   // records always agree on which cards landed where. The collection ride also
-  // captures the item copies' ids for Undo and Oil.
+  // captures the item copies' ids for Undo and Oil, and Skein's free-undo budget.
   useEffect(() => {
     if (!gameId) {
       setLoadError("No game in hand. Go back and let Baru deal.");
@@ -101,7 +103,9 @@ export default function TableScreen() {
         // and "extra_time" (Lantern Oil), per migration 0001; the card slugs differ.
         setEchoCardId(cards.find((card) => card.boonKey === "undo")?.cardId ?? null);
         setOilCardId(cards.find((card) => card.boonKey === "extra_time")?.cardId ?? null);
-        setGame(newGame(seedFromGameId(gameId), computeBoons(owned)));
+        const boons = computeBoons(owned);
+        setFreeUndosLeft(boons.undos);
+        setGame(newGame(seedFromGameId(gameId), boons));
       } catch (err) {
         if (alive) setLoadError(err instanceof Error ? err.message : "The deck would not deal.");
       }
@@ -358,9 +362,26 @@ export default function TableScreen() {
     if ((game.foundations[pile]?.length ?? 0) > 0) setSelection({ from: "foundation", pile });
   };
 
-  // Echo Thread is a real item: the server marks the copy spent before the rewind.
+  // Skein unweaves free: one rewind per level, each game, tracked by the phone. Only
+  // when her thread runs out does an Echo Thread copy get spent server-side.
   const onUndo = async () => {
     if (!game || busy) return;
+    if (freeUndosLeft > 0) {
+      const undone = undoLast(game);
+      if (undone.ok) {
+        setFreeUndosLeft((n) => n - 1);
+        setGame(undone.value);
+        setSelection(null);
+        flashNote(
+          freeUndosLeft - 1 > 0
+            ? `Skein unweaves it · ${freeUndosLeft - 1} free left this game.`
+            : "Skein unweaves it. Her thread is spent for this game.",
+        );
+      } else {
+        flashNote("Nothing to rewind.");
+      }
+      return;
+    }
     if (!echoCardId) {
       flashNote("No Echo Thread to spend.");
       return;
@@ -599,7 +620,7 @@ export default function TableScreen() {
         <Text style={{ minHeight: 18, fontSize: 13, color: c.primary, textAlign: "center" }}>{note ?? ""}</Text>
         <View style={{ flexDirection: "row", gap: space.stack }}>
           <Button className="flex-1" variant="tinted" onPress={onUndo} disabled={busy || game.history.length === 0}>
-            Undo · Thread
+            {freeUndosLeft > 0 ? `Undo · Skein ×${freeUndosLeft}` : "Undo · Thread"}
           </Button>
           {peeksLeft > 0 ? (
             <Button className="flex-1" variant="tinted" onPress={onPeek}>
