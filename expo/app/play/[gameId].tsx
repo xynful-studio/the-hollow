@@ -107,10 +107,17 @@ export default function TableScreen() {
 
   const playing = game !== null && result === null;
 
-  // Count-up clock, display only; the server scores its own measurement.
+  // Count-up clock, display only; the server scores its own measurement. It counts
+  // real time from this screen's start rather than interval ticks, so a backgrounded
+  // app cannot quietly widen the gap between what the clock shows and what the server
+  // charges: the phone's clock and the Hollow's now agree again when you come back.
+  const startedAtRef = useRef(Date.now());
   useEffect(() => {
     if (!playing) return;
-    const id: ReturnType<typeof setInterval> = setInterval(() => setElapsed((s) => s + 1), 1000);
+    const id: ReturnType<typeof setInterval> = setInterval(
+      () => setElapsed(Math.floor((Date.now() - startedAtRef.current) / 1000)),
+      500,
+    );
     return () => clearInterval(id);
   }, [playing]);
 
@@ -146,16 +153,17 @@ export default function TableScreen() {
     return true;
   };
 
-  const tryMoveTo = (to: Destination) => {
-    if (!game || !selection) return;
+  /** Tries the held card's move; true when it landed, false when it would not go. */
+  const tryMoveTo = (to: Destination): boolean => {
+    if (!game || !selection) return false;
     if (selection.from === "waste") {
-      commit({ type: "move", from: "waste", to, count: 1 });
+      return commit({ type: "move", from: "waste", to, count: 1 });
     } else if (selection.from === "tableau") {
       // A foundation only ever takes one card: the top of the held run.
       const count = "foundation" in to ? 1 : game.tableau[selection.pile]!.length - selection.cardIndex;
-      commit({ type: "move", from: { tableau: selection.pile }, to, count });
+      return commit({ type: "move", from: { tableau: selection.pile }, to, count });
     } else {
-      commit({ type: "move", from: { foundation: selection.pile }, to, count: 1 });
+      return commit({ type: "move", from: { foundation: selection.pile }, to, count: 1 });
     }
   };
 
@@ -206,7 +214,9 @@ export default function TableScreen() {
       if (heldHere) {
         autoToFoundation({ from: "tableau", pile });
       } else if (selection) {
-        tryMoveTo({ tableau: pile });
+        // A quick second tap means "move the held card here"; if it will not go,
+        // the tap picks this card up instead of leaving the old one welded shut.
+        if (!tryMoveTo({ tableau: pile })) setSelection({ from: "tableau", pile, cardIndex });
       } else {
         autoToFoundation({ from: "tableau", pile });
       }
@@ -215,11 +225,17 @@ export default function TableScreen() {
 
     if (selection) {
       if (selection.from === "tableau" && selection.pile === pile) {
+        if (selection.cardIndex === cardIndex) {
+          // Tapping the held card again puts it back down.
+          setSelection(null);
+          return;
+        }
         // Re-anchor deeper into the run without dropping the card.
         setSelection({ from: "tableau", pile, cardIndex });
         return;
       }
-      tryMoveTo({ tableau: pile });
+      // A move that will not land hands the tap over to the tapped card.
+      if (!tryMoveTo({ tableau: pile })) setSelection({ from: "tableau", pile, cardIndex });
       return;
     }
     setSelection({ from: "tableau", pile, cardIndex });
@@ -233,6 +249,11 @@ export default function TableScreen() {
   const onFoundationTap = (pile: FoundationIndex) => {
     if (!game) return;
     if (selection) {
+      if (selection.from === "foundation" && selection.pile === pile) {
+        // Tapping the held foundation card again puts it back down.
+        setSelection(null);
+        return;
+      }
       tryMoveTo({ foundation: pile });
       return;
     }
