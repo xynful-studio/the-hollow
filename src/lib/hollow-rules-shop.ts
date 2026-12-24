@@ -11,6 +11,7 @@ const refusals = [
   "no_copies",
   "card_not_owned",
   "not_a_critter",
+  "not_for_sale",
   "empty_pool",
 ] as const;
 const missing = ["game_not_found", "profile_not_found"] as const;
