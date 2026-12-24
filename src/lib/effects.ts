@@ -1,6 +1,7 @@
-// The Hollow — boon math (DESIGN.md section 4). Pure functions, no I/O.
-// boon keys: flick=peek, rill=forager, moss=deep_time, glint=glintsense, soot=wildcard
-// (items echo_thread=undo and lantern_oil=extra_time carry no passive boon).
+// The Hollow — boon math, the phone's copy (DESIGN.md section 4). Keep in lockstep with
+// src/lib/effects.ts: the phone displays the same formulas the server scores with.
+// boon keys: flick=peek, rill=forager, moss=deep_time, glint=glintsense, soot=wildcard,
+// skein=unweave (items echo_thread=undo and lantern_oil=extra_time carry no passive boon).
 
 export interface OwnedCard {
   boonKey: string;
@@ -19,6 +20,8 @@ export interface ActiveBoons {
   winMultiplier: number;
   /** Soot: jokers per game (1 at L1–L3, 2 at L4). */
   jokers: number;
+  /** Skein: free undos per game, one per level, spent before any Echo Thread. */
+  undos: number;
 }
 
 /** The highest affinity level the player owns for one boon key, 0 when unowned. */
@@ -37,11 +40,13 @@ export function computeBoons(owned: OwnedCard[]): ActiveBoons {
   const deepTime = boonLevel(owned, "deep_time");
   const glintsense = boonLevel(owned, "glintsense");
   const wildcard = boonLevel(owned, "wildcard");
+  const unweave = boonLevel(owned, "unweave");
   return {
     peeks: peek,
     lossBonus: 2 * forager,
     clockSpeed: 1 - 0.05 * deepTime,
     winMultiplier: 1 + 0.05 * glintsense,
     jokers: wildcard >= 4 ? 2 : wildcard >= 1 ? 1 : 0,
+    undos: unweave,
   };
 }
