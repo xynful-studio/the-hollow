@@ -6,6 +6,20 @@ export { ApiError } from "./lovable-api";
 
 setTokenProvider(getAccessToken);
 
+export interface BuyItemInput {
+  boonKey: string;
+}
+export interface BuyItemOutput {
+  cardId: string;
+  name: string;
+  boonKey: string;
+  copies: number;
+  glimmer: number;
+}
+export function buyItem(input: BuyItemInput): Promise<BuyItemOutput> {
+  return api.post<BuyItemOutput>(`/api/public/shop`, input);
+}
+
 export interface ClaimDailyOutput {
   claimed: boolean;
   glimmer: number;
