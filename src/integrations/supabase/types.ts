@@ -100,6 +100,7 @@ export type Database = {
           flagged: boolean
           glimmer_awarded: number
           id: string
+          oil_seconds: number
           user_id: string
           won: boolean | null
         }
@@ -110,6 +111,7 @@ export type Database = {
           flagged?: boolean
           glimmer_awarded?: number
           id?: string
+          oil_seconds?: number
           user_id: string
           won?: boolean | null
         }
@@ -119,6 +121,7 @@ export type Database = {
           flagged?: boolean
           glimmer_awarded?: number
           id?: string
+          oil_seconds?: number
           user_id?: string
           won?: boolean | null
         }
@@ -129,6 +132,7 @@ export type Database = {
           active: boolean
           art_url: string | null
           boon_key: string
+          glimmer_price: number | null
           id: string
           kind: string
           name: string
@@ -139,6 +143,7 @@ export type Database = {
           active?: boolean
           art_url?: string | null
           boon_key: string
+          glimmer_price?: number | null
           id?: string
           kind: string
           name: string
@@ -148,6 +153,7 @@ export type Database = {
           active?: boolean
           art_url?: string | null
           boon_key?: string
+          glimmer_price?: number | null
           id?: string
           kind?: string
           name?: string
@@ -224,6 +230,15 @@ export type Database = {
       boon_level: {
         Args: { p_boon_key: string; p_user_id: string }
         Returns: number
+      }
+      buy_item: {
+        Args: { p_boon_key: string; p_user_id: string }
+        Returns: {
+          card_id: string
+          copies: number
+          glimmer: number
+          name: string
+        }[]
       }
       claim_daily: {
         Args: { p_user_id: string }
