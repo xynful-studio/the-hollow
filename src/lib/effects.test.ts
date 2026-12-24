@@ -13,6 +13,7 @@ describe("computeBoons", () => {
     expect(boons.clockSpeed).toBe(1);
     expect(boons.winMultiplier).toBe(1);
     expect(boons.jokers).toBe(0);
+    expect(boons.undos).toBe(0);
   });
 
   it("scales every critter by its level (DESIGN.md section 4)", () => {
@@ -33,6 +34,12 @@ describe("computeBoons", () => {
     expect(computeBoons([owned("wildcard", 4)]).jokers).toBe(2);
   });
 
+  it("gives Skein one free undo per level (DESIGN.md section 4)", () => {
+    expect(computeBoons([owned("unweave", 1)]).undos).toBe(1);
+    expect(computeBoons([owned("unweave", 2)]).undos).toBe(2);
+    expect(computeBoons([owned("unweave", 4)]).undos).toBe(4);
+  });
+
   it("combines the whole pack", () => {
     const boons = computeBoons([
       owned("peek", 2),
@@ -40,18 +47,21 @@ describe("computeBoons", () => {
       owned("deep_time", 1),
       owned("glintsense", 2),
       owned("wildcard", 4),
+      owned("unweave", 2),
     ]);
     expect(boons.peeks).toBe(2);
     expect(boons.lossBonus).toBe(6);
     expect(boons.clockSpeed).toBeCloseTo(0.95);
     expect(boons.winMultiplier).toBeCloseTo(1.1);
     expect(boons.jokers).toBe(2);
+    expect(boons.undos).toBe(2);
   });
 
   it("ignores item boon keys and takes the highest level", () => {
     const boons = computeBoons([owned("undo", 4), owned("extra_time", 2), owned("peek", 1), owned("peek", 3)]);
     expect(boons.peeks).toBe(3);
     expect(boons.jokers).toBe(0);
+    expect(boons.undos).toBe(0);
   });
 
   it("treats level 0 as unowned", () => {
